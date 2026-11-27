@@ -1,3 +1,15 @@
 <resources>
     <string name="app_name">CampusJules</string>
+    <string name="app_title">Campus</string>
+    <string name="location_unknown">Lieu à confirmer</string>
+    <string name="details">Voir</string>
+    <string name="book">Réserver</string>
+    <string name="full">Complet</string>
+    <string name="banner_desc">Bannière de l\'événement</string>
+
+    <plurals name="available_seats">
+        <item quantity="one">%d place disponible</item>
+        <item quantity="many">%d places disponibles</item>
+        <item quantity="other">%d places disponibles</item>
+    </plurals>
 </resources>

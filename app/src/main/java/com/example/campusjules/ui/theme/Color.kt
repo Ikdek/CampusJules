@@ -2,6 +2,9 @@ package com.example.campusjules.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
+val CampusBlue = Color(0xFF1565C0)
+val CampusBlueLight = Color(0xFF90CAF9)
+
 val Purple80 = Color(0xFFD0BCFF)
 val PurpleGrey80 = Color(0xFFCCC2DC)
 val Pink80 = Color(0xFFEFB8C8)
