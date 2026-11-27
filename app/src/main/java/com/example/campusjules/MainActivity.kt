@@ -19,6 +19,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -28,8 +31,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -76,40 +84,108 @@ class MainActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EventListScreen(events: List<Event>) {
+    val queryState = rememberTextFieldState()
+    var selectedCategory by rememberSaveable { mutableStateOf<String?>(null) }
+    var favoriteIds by rememberSaveable { mutableStateOf(listOf<Int>()) }
+
     val categories = events.map { it.category }.distinct()
+    val visibleEvents = events.filter {
+        it.title.contains(queryState.text, ignoreCase = true) &&
+            (selectedCategory == null || it.category == selectedCategory)
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(title = { Text(stringResource(R.string.app_title)) })
         }
     ) { innerPadding ->
-        LazyColumn(
-            contentPadding = innerPadding,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            item {
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(categories) { category ->
-                        FilterChip(
-                            selected = false,
-                            onClick = { },
-                            label = { Text(category) }
-                        )
-                    }
+        Column(modifier = Modifier.padding(innerPadding)) {
+            SearchField(
+                state = queryState,
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .fillMaxWidth()
+            )
+            Text(
+                text = pluralStringResource(R.plurals.results, visibleEvents.size, visibleEvents.size),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            )
+            LazyColumn(
+                contentPadding = PaddingValues(bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                item {
+                    CategoryRow(
+                        categories = categories,
+                        selected = selectedCategory,
+                        onCategorySelect = { category ->
+                            selectedCategory = if (category == selectedCategory) null else category
+                        }
+                    )
+                }
+                item {
+                    Text(
+                        text = stringResource(R.string.my_favorites, favoriteIds.size),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
+                }
+                items(visibleEvents, key = { it.id }) { event ->
+                    val isFavorite = event.id in favoriteIds
+                    EventCard(
+                        event = event,
+                        isFavorite = isFavorite,
+                        onFavoriteClick = {
+                            favoriteIds = if (isFavorite) favoriteIds - event.id
+                            else favoriteIds + event.id
+                        },
+                        onClick = { Log.d(TAG, "Ouvrir ${event.id}") },
+                        onBook = { Log.d(TAG, "Réserver ${event.id}") },
+                        modifier = Modifier
+                            .padding(horizontal = 16.dp)
+                            .fillMaxWidth()
+                    )
                 }
             }
-            items(events) { event ->
-                EventCard(
-                    event = event,
-                    onClick = { Log.d(TAG, "Ouvrir ${event.id}") },
-                    onBook = { Log.d(TAG, "Réserver ${event.id}") },
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp)
-                        .fillMaxWidth()
-                )
+        }
+    }
+}
+
+@Composable
+fun SearchField(state: TextFieldState, modifier: Modifier = Modifier) {
+    TextField(
+        state = state,
+        label = { Text(stringResource(R.string.search)) },
+        trailingIcon = {
+            if (state.text.isNotEmpty()) {
+                TextButton(onClick = { state.clearText() }) {
+                    Text(stringResource(R.string.clear))
+                }
             }
+        },
+        modifier = modifier
+    )
+}
+
+@Composable
+fun CategoryRow(
+    categories: List<String>,
+    selected: String?,
+    onCategorySelect: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    LazyRow(
+        modifier = modifier,
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        items(categories) { category ->
+            FilterChip(
+                selected = category == selected,
+                onClick = { onCategorySelect(category) },
+                label = { Text(category) }
+            )
         }
     }
 }
@@ -117,6 +193,8 @@ fun EventListScreen(events: List<Event>) {
 @Composable
 fun EventCard(
     event: Event,
+    isFavorite: Boolean,
+    onFavoriteClick: () -> Unit,
     onClick: () -> Unit,
     onBook: () -> Unit,
     modifier: Modifier = Modifier
@@ -141,6 +219,13 @@ fun EventCard(
             }
             Text(event.location ?: stringResource(R.string.location_unknown))
             Seats(capacity = event.capacity)
+            TextButton(onClick = onFavoriteClick) {
+                Text(
+                    stringResource(
+                        if (isFavorite) R.string.favorite_on else R.string.favorite_off
+                    )
+                )
+            }
             Row(
                 modifier = Modifier.align(Alignment.End),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -233,6 +318,8 @@ private fun EventCardLongTitlePreview() {
                 location = "Lille",
                 capacity = 120
             ),
+            isFavorite = true,
+            onFavoriteClick = { },
             onClick = { },
             onBook = { },
             modifier = Modifier.fillMaxWidth()
@@ -252,6 +339,8 @@ private fun EventCardNoLocationPreview() {
                 location = null,
                 capacity = 30
             ),
+            isFavorite = false,
+            onFavoriteClick = { },
             onClick = { },
             onBook = { },
             modifier = Modifier.fillMaxWidth()
@@ -271,6 +360,8 @@ private fun EventCardFullPreview() {
                 location = "Gymnase",
                 capacity = 0
             ),
+            isFavorite = false,
+            onFavoriteClick = { },
             onClick = { },
             onBook = { },
             modifier = Modifier.fillMaxWidth()

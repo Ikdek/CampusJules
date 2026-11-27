@@ -5,9 +5,19 @@
     <string name="book">Book</string>
     <string name="full">Full</string>
     <string name="banner_desc">Event banner</string>
+    <string name="search">Search</string>
+    <string name="clear">Clear</string>
+    <string name="favorite_on">★ Favorite</string>
+    <string name="favorite_off">☆ Add to favorites</string>
+    <string name="my_favorites">My favorites: %d</string>
 
     <plurals name="available_seats">
         <item quantity="one">%d seat available</item>
         <item quantity="other">%d seats available</item>
+    </plurals>
+
+    <plurals name="results">
+        <item quantity="one">%d result</item>
+        <item quantity="other">%d results</item>
     </plurals>
 </resources>

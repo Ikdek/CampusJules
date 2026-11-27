@@ -6,10 +6,21 @@
     <string name="book">Réserver</string>
     <string name="full">Complet</string>
     <string name="banner_desc">Bannière de l\'événement</string>
+    <string name="search">Rechercher</string>
+    <string name="clear">Effacer</string>
+    <string name="favorite_on">★ Favori</string>
+    <string name="favorite_off">☆ Ajouter aux favoris</string>
+    <string name="my_favorites">Mes favoris : %d</string>
 
     <plurals name="available_seats">
         <item quantity="one">%d place disponible</item>
         <item quantity="many">%d places disponibles</item>
         <item quantity="other">%d places disponibles</item>
+    </plurals>
+
+    <plurals name="results">
+        <item quantity="one">%d résultat</item>
+        <item quantity="many">%d résultats</item>
+        <item quantity="other">%d résultats</item>
     </plurals>
 </resources>
