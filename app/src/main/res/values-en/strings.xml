@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_title">Campus</string>
+    <string name="location_unknown">Location to be confirmed</string>
+    <string name="details">View</string>
+    <string name="book">Book</string>
+    <string name="full">Full</string>
+    <string name="banner_desc">Event banner</string>
+
+    <plurals name="available_seats">
+        <item quantity="one">%d seat available</item>
+        <item quantity="other">%d seats available</item>
+    </plurals>
+</resources>
